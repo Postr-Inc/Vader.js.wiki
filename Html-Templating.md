@@ -1,94 +1,105 @@
-# Templating with `Vader.Component.html`
+# Html Templating
 
-The `Vader.Component.html` method is a powerful tool for enhancing your template development in Vader.js. This method allows you to create HTML templates with ease and provides various features to simplify your templating process. In this wiki entry, we'll explore the capabilities of this method, including class validation and ternary operators.
+## Introduction
 
-## Overview
+The `html` method is a pivotal component of the vader.js library, designed to simplify HTML content generation and manipulation. This method empowers developers to work with HTML strings, perform various transformations, and enforce specific rules and conventions, making it an invaluable tool for building dynamic web applications.
 
-The `Vader.Component.html` method is used within Vader.js components to generate HTML content. It takes a template string and an array of arguments, allowing you to create dynamic templates for your components.
+## Method Signature
 
 ```javascript
 html(strings, ...args)
 ```
 
-## Key Features
+### Parameters
 
-### 1. String Interpolation
+- `strings`: An array of strings that represent the HTML content to be processed.
+- `...args`: A variable number of arguments that can be inserted into the HTML content using template literals.
 
-The method supports string interpolation, enabling you to embed dynamic values within your HTML templates. You can define placeholders in the template string and provide values through the `args` array.
+## Functionality
 
-Example:
+### HTML Parsing
+
+The `html` method begins by parsing the provided HTML content using the DOMParser, resulting in the creation of a Document Object Model (DOM) structure.
 
 ```javascript
-const name = "John";
-const greeting = Vader.Component.html`Hello, ${name}!`;
+let dom = new DOMParser().parseFromString(result, "text/html");
 ```
 
-### 2. DOM Parsing
+### Element Processing
 
-The method parses the generated HTML template into a DOM structure using the `DOMParser`. This allows you to work with the HTML elements programmatically.
+Subsequently, the method iterates through all elements within the HTML content and performs diverse operations based on element types.
 
-### 3. Ref Attribute
+#### Handling Images (`<img>` Elements)
 
-You can use the `ref` attribute in your HTML elements to assign them to variables in your component. This makes it easier to access and manipulate DOM elements within your component logic.
+- Ensures that `<img>` elements have the necessary `alt` attribute for accessibility.
+- Optionally hides images and replaces `src` attributes with absolute URLs based on the current window's location.
 
-Example:
+#### Handling Other Elements
+
+- Manages `class` and `className` attributes based on configuration and conventions.
+- Adjusts `href` and `src` attributes for relative paths based on configuration.
+
+### Error Handling
+
+The `html` method performs error checks and throws exceptions when specific conditions are not met. This includes missing `alt` attributes for images and invalid `className` values.
+
+### Component Integration
+
+The processed HTML content is then seamlessly integrated into the vader.js component structure, ensuring adherence to specific conventions and including a designated data attribute.
+
+## Configuration
+
+The behavior of the `html` method can be influenced by configuration options specified in HTML comments within the document. These options include:
+
+- `<!-- #vader-disable_accessibility -->`: Disables accessibility checks for images.
+- `<!-- #vader-allow_class -->`: Allows the use of the `class` attribute (class names) in elements.
+- `<!-- #vader-class-ignore -->`: Ignores specific class-related checks.
+- `<!-- #vader-disable_relative-paths -->`: Disables the transformation of relative paths in `href` and `src` attributes.
+
+### Handling Relative Paths: "public" and "src" Directories
+
+When dealing with relative paths within your HTML content, it's essential to consider the "public" and "src" directories, assuming they are located at the root of your website.
+
+#### Relative Paths to the "public" Directory
+
+Relative paths pointing to the "public" directory are typically used for resources meant to be publicly accessible, such as images, stylesheets, and client-side scripts. Here's how the `html` method manages these paths:
+
+- **Example**: If an element has an `src` attribute like `"/images/picture.jpg"`, it is assumed that the "public" directory is situated at the root of the website. The method automatically converts such paths into absolute URLs relative to the base URL of the website. For instance, if the application is hosted at "http://example.com," the path `"/images/picture.jpg"` becomes "http://example.com/images/picture.jpg."
+
+#### Relative Paths to the "src" Directory
+
+Relative paths leading to the "src" directory are often used for source files, scripts, or other resources that are part of the application's source code. Here's how the `html` method handles these paths:
+
+- **Example**: If an element has an `src` attribute like `"/src/app.js,"` it is assumed that the "src" directory is also located at the root of the website. Similar to "public" paths, these relative paths are converted into absolute URLs based on the base URL of the website. For instance, if the application is hosted at "http://example.com," the path `"/src/app.js"` becomes "http://example.com/src/app.js."
+
+#### Considerations
+
+To ensure the correct functioning of this path handling logic, it is crucial to confirm that the "public" and "src" directories are indeed positioned at the root of your website. If your project structure deviates from this assumption, you may need to tailor the path handling logic accordingly.
+
+By automatically converting relative paths to absolute URLs, the `html` method simplifies the referencing of resources within your HTML content, while still allowing flexibility in your project's directory structure.
+
+## Usage
+
+The `html` method is typically employed within vader.js components to generate and manipulate HTML content. Developers can insert dynamic data using template literals and ensure that the generated HTML aligns with specified rules and conventions.
+
+## Example
+
+Here's an example demonstrating how the `html` method can be used within a vader.js component:
 
 ```javascript
-const button = Vader.Component.html`<button ref="myButton">Click me</button>`;
-
-const button = Vader.useRef('button')
-```
-
-
-### 5. Class Attribute Handling and Validation
-
-The method provides advanced handling for class attributes. It validates class names to ensure they are in camelCase format. If you attempt to use the `class` attribute, which is not recommended, it will throw an error suggesting the use of `className` instead.
-
-Additionally, it checks if class-related comments (`<!-- #vader-allow_class -->` or `<!-- #vader-class-ignore -->`) are present in the document's outer HTML. This allows you to control class attribute behavior based on environment and configuration.
-
-### 6. Routing and File Paths
-
-Simplify routing and file path handling by using relative paths within your templates. For example, you can use `/public/path` to reference a file in the public directory, and it will be automatically resolved to the correct URL (`window.location.origin + pathname + /public/path`).
-
-### 7. Component Content Container
-
-The method checks if the generated HTML contains a component content container (`<div data-component="componentName">`). If not found, it automatically wraps the content to ensure proper component rendering.
-
-### 8. Ternary Operators (Conditional Rendering)
-
-You can use ternary operators (`?`) within your template strings to conditionally include or exclude elements based on specific conditions. This enables dynamic and conditional rendering of HTML elements within your templates.
-
-Example:
-
-```javascript
-const isAdmin = true;
-const template = Vader.Component.html`
+const content = html`
   <div>
-    <p>Welcome ${isAdmin ? 'Admin' : 'User'}</p>
+    <h1>Hello, ${username}!</h1>
+    <img src="/images/profile.jpg" alt="User Profile">
+    <a href="/dashboard">Dashboard</a>
   </div>
 `;
 ```
 
-## Example Usage
+In this example, `${username}` is an interpolated dynamic value, and relative paths in `src` and `href` attributes are automatically converted to absolute URLs based on the configured rules.
 
-Here's an example of how you can use class validation and ternary operators within the `Vader.Component.html` method:
+## Conclusion
 
-```javascript
-const isValidClassName = true;
-const isAdmin = true;
+The `html` method in vader.js empowers developers to efficiently create and manipulate HTML content, ensuring adherence to coding standards and conventions. It enhances the development experience for building dynamic web applications with rich HTML content, all while simplifying the management of relative paths to the "public" and "src" directories.
 
-const template = Vader.Component.html`
-  <div>
-    <p class="${isValidClassName ? 'validClass' : 'invalidClass'}">
-      Welcome ${isAdmin ? 'Admin' : 'User'}
-    </p>
-  </div>
-`;
-
-// Append the template to the DOM
-document.body.innerHTML = template;
-```
-
-This example showcases class validation, where `isValidClassName` determines whether a valid class name is applied, and conditional rendering based on the `isAdmin` variable.
-
-Incorporate these features into your Vader.js components to create dynamic and flexible HTML templates.
+ 
